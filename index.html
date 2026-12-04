@@ -37,6 +37,13 @@
 .monogram .amp{font:italic 400 20px "Playfair Display",serif;color:var(--rose)}
 .qris-placeholder{width:min(280px,85vw);padding:0;overflow:hidden;background:white;border-style:solid}
 .qris-placeholder img{width:100%;height:100%;object-fit:contain;display:block}
+.rsvp-stat{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 10px}
+.rsvp-stat div{min-width:120px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.rsvp-stat b{display:block;font:500 30px "Cormorant Garamond",serif;color:var(--rose-deep)}
+.rsvp-stat span{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600}
+.badge.y{background:#e3f4e8;color:#2d6a45}.badge.n{background:#fbe3e8;color:#a3274a}
+.wish-list{max-height:460px;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -220,7 +227,8 @@ PANDUAN EDIT CEPAT:
    <label for="message">Ucapan & Doa</label><textarea id="message" required placeholder="Tuliskan doa terbaik..."></textarea>
    <button class="btn" type="submit">Kirim Ucapan</button>
   </form>
-  <div class="wish-list" id="wishList"></div>
+  <div class="rsvp-stat" id="rsvpStat"></div>
+    <div class="wish-list" id="wishList"></div>
   <p class="local-note"...</p>
  </div>
 </section>
@@ -271,15 +279,34 @@ function renderWishes(){
  $("wishList").innerHTML = wishes.map(w=>`<div class="wish"><b>${escapeHtml(w.name)}</b> <span class="muted">· ${escapeHtml(w.attendance)}</span><div>${escapeHtml(w.message)}</div></div>`).join("");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("wishForm").addEventListener("submit",e=>{
+const RSVP_URL = "https://script.google.com/macros/s/AKfycbzCxpku6YGR-2gGngP9aQPzqP3_wtTgGA_0jQS3VWqUL0o7WSq8G3HQfS7YHmyR0oClrg/exec";
+if(guest) $("name").value = guest;
+function fmtTgl(t){try{return new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}catch(e){return ""}}
+async function loadWishes(){
+ if(!RSVP_URL.startsWith("http")) return;
+ try{
+  const r = await (await fetch(RSVP_URL)).json();
+  $("rsvpStat").innerHTML = `<div><b>${r.hadir}</b><span>Insyaallah hadir</span></div><div><b>${r.tidak}</b><span>Berhalangan hadir</span></div><div><b>${r.hadir+r.tidak}</b><span>Total konfirmasi</span></div>`;
+  $("wishList").innerHTML = r.list.map(x=>`<div class="wish"><b>${escapeHtml(x.name)}</b> <span class="badge ${x.attendance==="Hadir"?"y":"n"}">${x.attendance==="Hadir"?"Hadir":"Tidak hadir"}</span> <span class="muted">· ${fmtTgl(x.t)}</span><div>${escapeHtml(x.message)}</div></div>`).join("");
+ }catch(err){}
+}
+$("wishForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const wishes=JSON.parse(localStorage.getItem("afidaHabibWishes")||"[]");
- wishes.unshift({name:$("name").value,attendance:$("attendance").value,message:$("message").value});
- localStorage.setItem("afidaHabibWishes",JSON.stringify(wishes));
- e.target.reset();renderWishes();
- alert("Ucapan tersimpan di browser ini. Untuk menerima ucapan secara online, sambungkan formulir ke layanan formulir.");
+ if(!RSVP_URL.startsWith("http")){alert("Alamat penerima RSVP belum diisi.");return;}
+ const btn = e.target.querySelector("button");
+ const d = {name:$("name").value.trim(),attendance:$("attendance").value,message:$("message").value.trim(),to:guest};
+ btn.disabled = true; btn.textContent = "Mengirim...";
+ try{
+  await fetch(RSVP_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams(d)});
+  $("message").value = "";
+  alert("Terima kasih, konfirmasi dan ucapanmu sudah terkirim.");
+  setTimeout(loadWishes,2000);
+ }catch(err){
+  alert("Gagal mengirim. Periksa koneksi lalu coba lagi.");
+ }
+ btn.disabled = false; btn.textContent = "Kirim Ucapan";
 });
-renderWishes();
+loadWishes();
 const siteHeader = $("siteHeader");
 function toggleHeader(){
  siteHeader.classList.toggle("show", window.scrollY > window.innerHeight * 0.6);
