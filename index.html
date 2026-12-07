@@ -48,6 +48,27 @@
 .gift-card:not([hidden]){animation:giftIn .5s ease}
 @keyframes giftIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.gift-card:not([hidden]){animation:none}}
+.gift-cards{display:grid;gap:18px;max-width:420px;margin:22px auto 0;text-align:left}
+.gift-cards[hidden]{display:none}
+.gift-cards:not([hidden]){animation:giftIn .5s ease}
+@keyframes giftIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gift-cards:not([hidden]){animation:none}}
+.dcard{position:relative;overflow:hidden;border-radius:20px;padding:22px;color:#fff;background:linear-gradient(135deg,#dba3b3 0%,#c07a8b 55%,#a85d71 100%);box-shadow:0 14px 34px rgba(168,93,113,.28)}
+.dcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 0,rgba(255,255,255,.35),transparent 55%),radial-gradient(circle at 0 100%,rgba(255,255,255,.22),transparent 50%)}
+.dcard>*{position:relative}
+.dc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.bank-logo{background:#fff;color:var(--rose-deep);border-radius:8px;padding:6px 14px;min-height:42px;display:flex;align-items:center;font-weight:700;font-size:18px}
+.bank-logo img{height:32px;width:auto;display:block}
+.chip{width:46px;height:34px;border-radius:7px;background:linear-gradient(135deg,#f6e3a6,#c9a24d 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.dc-title{font:500 30px "Cormorant Garamond",serif}
+.dc-label{font-weight:700;font-size:14px;margin-top:10px}
+.dc-big{font:700 22px "DM Sans",sans-serif;letter-spacing:.06em;margin:2px 0 6px}
+.dc-it{font:italic 500 18px "Cormorant Garamond",serif;line-height:1.35;white-space:pre-line}
+.dc-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.dc-copy{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:var(--rose-deep);font:600 13px "DM Sans",sans-serif;cursor:pointer}
+.dcard.qr{background:#fff;color:var(--ink);text-align:center;border:1px solid var(--line);box-shadow:0 10px 26px rgba(185,95,131,.12)}
+.dcard.qr::before{display:none}
+.dcard.qr .dc-title{color:var(--rose-deep)}
 </style>
 </head>
 <body>
@@ -202,21 +223,46 @@ PANDUAN EDIT CEPAT:
   <div class="eyebrow">Wedding Gift</div><h2>Tanda Kasih</h2>
   <p class="muted">Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Apabila memberi adalah ungkapan tanda kasih, Anda dapat menitipkannya melalui:</p>
   <button class="btn" id="giftToggle" onclick="toggleGift()" aria-expanded="false" aria-controls="giftBox" style="margin-top:18px">Kirim Hadiah Digital</button>
-<div class="gift-card" id="giftBox" hidden style="margin-top:18px">
-   <div class="eyebrow">Kirim Hadiah Digital</div>
-   <h3 class="serif" style="font-size:29px;color:var(--forest);margin:8px">Rekening Bank</h3>
-   <div class="bank-placeholder">
-    <b>Mandiri</b><br>
-    No. Rekening: <span id="accountNumber">1350023261603</span><br>
-    a.n. <span id="accountName">Muhammad Habib</span>
-    <button class="btn light" style="margin-top:12px" onclick="copyAccount()">Salin Nomor Rekening</button>
+
+  <div class="gift-cards" id="giftBox" hidden>
+
+   <!-- KARTU REKENING (EDIT DI SINI: nomor dan nama) -->
+   <div class="dcard">
+    <div class="dc-top">
+     <div class="bank-logo"><img src="assets/bank-logo.png" alt="Mandiri" onerror="this.replaceWith(document.createTextNode('Mandiri'))"></div>
+     <span class="chip"></span>
+    </div>
+    <div class="dc-label">No Rekening</div>
+    <div class="dc-big" id="accountNumber">1350023261603</div>
+    <div class="dc-row">
+     <div><div class="dc-label">Atas Nama</div><div class="dc-it" id="accountName">Muhammad Habib</div></div>
+     <button class="dc-copy" onclick="copyText('accountNumber','Nomor rekening')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Salin</button>
+    </div>
    </div>
-   <div class="ornament">✦</div>
-   <h3 class="serif" style="font-size:29px;color:var(--forest);margin:8px">QRIS</h3>
-   <div class="qris-placeholder" id="qrisBox">
-  <img src="assets/qris.png" alt="QRIS Afida & Habib">
-</div>
-   <p class="muted" style="font-size:11px">Terima kasih atas doa dan tanda kasih yang diberikan.</p>
+
+   <!-- KARTU KADO (EDIT DI SINI: nama penerima dan alamat) -->
+   <div class="dcard">
+    <div class="dc-top">
+     <div class="dc-title">Kado</div>
+     <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10 8 7.5 7 7.5 5.2S10 3 12 8c2-5 4.5-3.8 4.5-2.8S14 8 12 8z"/></svg>
+    </div>
+    <div class="dc-label">Afida Nur Sholikah</div>
+    <div class="dc-it" id="giftName">[Afida & Habib]</div>
+    <div class="dc-label" style="margin-top:14px">Tutup, RT03/RW01, Jelok, Cepogo, Boyolali, Kode Pos 57362</div>
+    <div class="dc-row">
+     <div class="dc-it" id="giftAddress">[Tutup, RT03/RW01, Jelok, Cepogo, Boyolali, Kode Pos 57362]</div>
+     <button class="dc-copy" onclick="copyText('giftAddress','Alamat')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Salin</button>
+    </div>
+   </div>
+
+   <!-- KARTU QRIS -->
+   <div class="dcard qr">
+    <div class="dc-title">QRIS</div>
+    <p class="muted" style="font-size:12px;margin:2px 0 12px">Scan dengan e-wallet atau mobile banking</p>
+    <div class="qris-placeholder" id="qrisBox" style="margin:0 auto"><img src="assets/qris.png" alt="QRIS Afida & Habib" loading="lazy"></div>
+   </div>
+
+   <p class="muted" style="font-size:11px;text-align:center">Terima kasih atas doa dan tanda kasih yang diberikan.</p>
   </div>
  </div>
 </section>
@@ -274,6 +320,11 @@ $("openInvite").addEventListener("click",()=>{
 const params = new URLSearchParams(location.search);
 const guest = (params.get("to") || params.get("nama") || params.get("name") || "").trim();
 if(guest) $("guestName").textContent = guest;
+function copyText(id,label){
+ const t=$(id).innerText.trim();
+ if(t.startsWith("[")){alert("Isi "+label.toLowerCase()+" terlebih dahulu.");return}
+ navigator.clipboard.writeText(t).then(()=>alert(label+" berhasil disalin."),()=>alert("Gagal menyalin, silakan salin manual."));
+}
 function toggleGift(){
  const box=$("giftBox"),btn=$("giftToggle"),open=box.hidden;
  box.hidden=!open;
