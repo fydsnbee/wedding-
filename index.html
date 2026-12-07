@@ -44,6 +44,10 @@
 .badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600}
 .badge.y{background:#e3f4e8;color:#2d6a45}.badge.n{background:#fbe3e8;color:#a3274a}
 .wish-list{max-height:460px;overflow-y:auto}
+.gift-card[hidden]{display:none}
+.gift-card:not([hidden]){animation:giftIn .5s ease}
+@keyframes giftIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gift-card:not([hidden]){animation:none}}
 </style>
 </head>
 <body>
@@ -197,7 +201,8 @@ PANDUAN EDIT CEPAT:
  <div class="wrap">
   <div class="eyebrow">Wedding Gift</div><h2>Tanda Kasih</h2>
   <p class="muted">Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Apabila memberi adalah ungkapan tanda kasih, Anda dapat menitipkannya melalui:</p>
-  <div class="gift-card">
+  <button class="btn" id="giftToggle" onclick="toggleGift()" aria-expanded="false" aria-controls="giftBox" style="margin-top:18px">Kirim Hadiah Digital</button>
+<div class="gift-card" id="giftBox" hidden style="margin-top:18px">
    <div class="eyebrow">Kirim Hadiah Digital</div>
    <h3 class="serif" style="font-size:29px;color:var(--forest);margin:8px">Rekening Bank</h3>
    <div class="bank-placeholder">
@@ -269,6 +274,13 @@ $("openInvite").addEventListener("click",()=>{
 const params = new URLSearchParams(location.search);
 const guest = (params.get("to") || params.get("nama") || params.get("name") || "").trim();
 if(guest) $("guestName").textContent = guest;
+function toggleGift(){
+ const box=$("giftBox"),btn=$("giftToggle"),open=box.hidden;
+ box.hidden=!open;
+ btn.setAttribute("aria-expanded",open);
+ btn.textContent=open?"Sembunyikan":"Kirim Hadiah Digital";
+ if(open)box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
 function copyAccount(){
  const number = $("accountNumber").textContent.trim();
  if(number.startsWith("[")){alert("Isi nomor rekening terlebih dahulu.");return;}
